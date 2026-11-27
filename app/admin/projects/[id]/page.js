@@ -8,6 +8,7 @@ import {
   fetchDetailProgressByProject,
   getProject,
   getProjectBusinesses,
+  getProjectCollectRate,
   getProjectFirstScan,
   getProjectErrors,
   getProjectTaskCounts,
@@ -50,6 +51,80 @@ import ExportModal from "@/components/export-modal";
 
 const LOCATION_LIMIT = 72;
 
+function formatRate(value) {
+  const rounded = Math.round((Number(value) || 0) * 10) / 10;
+  return formatNumber(rounded);
+}
+
+function RateBars({ values, className }) {
+  const max = Math.max(1, ...values);
+  return (
+    <div
+      className="flex h-10 items-end gap-1"
+      aria-hidden="true"
+      title="Son 5 dakika, her çubuk 1 dakika. Soldan sağa."
+    >
+      {values.map((count, index) => (
+        <div
+          key={index}
+          className={cx(
+            "w-2.5 rounded-sm",
+            count ? className : "bg-border",
+          )}
+          style={{
+            height: count
+              ? `${Math.max(18, Math.round((count / max) * 100))}%`
+              : "3px",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function RateRow({ label, buckets, barClass }) {
+  const last = buckets[buckets.length - 1] || 0;
+  const total = buckets.reduce((sum, count) => sum + count, 0);
+  return (
+    <div className="flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
+          {label}
+        </p>
+        <p className="text-2xl font-semibold tabular-nums text-ink">
+          {formatNumber(last)}
+          <span className="ml-1 text-sm font-medium text-muted">/dk</span>
+        </p>
+        <p className="text-[11px] tabular-nums text-muted">
+          son 1 dk · 5 dk ort. {formatRate(total / buckets.length)}/dk · {formatNumber(total)} iş
+        </p>
+      </div>
+      <RateBars values={buckets} className={barClass} />
+    </div>
+  );
+}
+
+function CollectRate({ rate }) {
+  const list = rate?.list || [0, 0, 0, 0, 0];
+  const detail = rate?.detail || [0, 0, 0, 0, 0];
+  return (
+    <Card className="p-4 md:col-span-2">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          Toplama hızı
+        </p>
+        <p className="text-[11px] text-muted">
+          Son 5 dakika · çubuklar soldan sağa, en sağ son 1 dk
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <RateRow label="Liste" buckets={list} barClass="bg-green" />
+        <RateRow label="Detay" buckets={detail} barClass="bg-forest" />
+      </div>
+    </Card>
+  );
+}
+
 function shortenLocation(location) {
   const text = String(location || "").trim();
   if (text.length <= LOCATION_LIMIT) return { shown: text, long: false };
@@ -87,13 +162,14 @@ export default function ProjectDetailPage({ params }) {
       const project = await getProject(supabase, id);
       if (!project) return { project: null };
       const jobIds = (project.scan_jobs || []).map((j) => j.id);
-      const [counts, detailByProject, firstScan] = await Promise.all([
+      const [counts, detailByProject, firstScan, rate] = await Promise.all([
         getProjectTaskCounts(supabase, jobIds),
         fetchDetailProgressByProject(supabase, [project]),
         getProjectFirstScan(supabase, jobIds),
+        getProjectCollectRate(supabase, project.id, jobIds),
       ]);
       const progress = summarizeProjectProgress(project, detailByProject[project.id]);
-      return { project, jobIds, counts, progress, firstScan };
+      return { project, jobIds, counts, progress, firstScan, rate };
     },
     [id],
   );
@@ -257,6 +333,7 @@ export default function ProjectDetailPage({ params }) {
                 className="min-w-0"
               />
             </Card>
+            <CollectRate rate={data?.rate} />
           </div>
 
           <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">

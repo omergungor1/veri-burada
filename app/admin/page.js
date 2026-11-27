@@ -71,12 +71,10 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
             <StatCard label="Çevrimiçi işçi" value={stats.online_workers} tone="green" />
             <StatCard label="Çalışıyor" value={stats.working_workers} />
             <StatCard label="Boşta" value={stats.idle_workers} />
-            <StatCard label="Duraklatıldı" value={stats.paused_workers} />
-            <StatCard label="Çevrimdışı" value={stats.offline_workers} />
           </div>
         </>
       ) : null}
