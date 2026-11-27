@@ -220,7 +220,7 @@ export default function ProjectsPage() {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <PageHeader
         title="Projeler"
-        description="Tarama projeleri — liste ve detay ilerlemesi"
+        description="Tarama projeleri — liste ilerlemesi"
         actions={
           <>
             <Button onClick={reload}>
@@ -261,7 +261,7 @@ export default function ProjectsPage() {
           {/* Mobil: kartlar */}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto md:hidden">
             {data.map((p) => {
-              const { list, detail } = projectProgress(p);
+              const { list } = projectProgress(p);
               return (
                 <Card key={p.id} className="p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -280,7 +280,7 @@ export default function ProjectsPage() {
                   </div>
                   <Link href={`/admin/projects/${p.id}`} className="mt-3 block">
                     {projectFinished(p.status) ? null : (
-                      <div className="mb-2 grid grid-cols-2 gap-3">
+                      <div className="mb-2">
                         <ScanSummary
                           label="Liste"
                           completed={list.completed}
@@ -288,22 +288,10 @@ export default function ProjectsPage() {
                           total={list.total}
                           active
                         />
-                        <ScanSummary
-                          label="Detay"
-                          completed={detail.completed}
-                          failed={detail.failed}
-                          total={detail.total}
-                          emptyLabel="Liste sonrası"
-                          active
-                        />
                       </div>
                     )}
                     <p className="text-xs text-muted">
-                      {formatNumber(detail.total)} işletme
-                      {detail.failed > 0
-                        ? ` · ${formatNumber(detail.failed)} hata`
-                        : ""}
-                      {` · ${projectScanDuration(p)}`}
+                      {projectScanDuration(p)}
                     </p>
                   </Link>
                 </Card>
@@ -319,13 +307,11 @@ export default function ProjectsPage() {
             >
               <thead className="sticky top-0 z-10">
                 <tr>
-                  <Th className="w-[22%] sticky top-0">Proje</Th>
-                  <Th className="w-[10%] sticky top-0">Durum</Th>
-                  <Th className="w-[16%] sticky top-0">Liste tarama</Th>
-                  <Th className="w-[16%] sticky top-0">Detay tarama</Th>
-                  <Th className="w-[8%] sticky top-0">İşletme</Th>
-                  <Th className="w-[10%] sticky top-0">Süre</Th>
-                  <Th className="w-[12%] sticky top-0">Oluşturulma</Th>
+                  <Th className="w-[28%] sticky top-0">Proje</Th>
+                  <Th className="w-[12%] sticky top-0">Durum</Th>
+                  <Th className="w-[20%] sticky top-0">Liste tarama</Th>
+                  <Th className="w-[14%] sticky top-0">Süre</Th>
+                  <Th className="w-[16%] sticky top-0">Oluşturulma</Th>
                   <Th className="w-10 sticky top-0">
                     <span className="sr-only">İşlemler</span>
                   </Th>
@@ -333,7 +319,7 @@ export default function ProjectsPage() {
               </thead>
               <tbody>
                 {data.map((p) => {
-                  const { list, detail } = projectProgress(p);
+                  const { list } = projectProgress(p);
                   return (
                     <tr
                       key={p.id}
@@ -360,17 +346,6 @@ export default function ProjectsPage() {
                           active={!projectFinished(p.status)}
                         />
                       </Td>
-                      <Td>
-                        <ScanSummary
-                          label="Detay"
-                          completed={detail.completed}
-                          failed={detail.failed}
-                          total={detail.total}
-                          emptyLabel="Liste sonrası"
-                          active={!projectFinished(p.status)}
-                        />
-                      </Td>
-                      <Td className="tabular-nums">{formatNumber(detail.total)}</Td>
                       <Td className="whitespace-nowrap tabular-nums text-muted">
                         {projectScanDuration(p)}
                       </Td>

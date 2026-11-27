@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { loadDashboard } from "@/lib/admin/dashboard";
 import { useAsyncData } from "@/lib/admin/hooks";
-import { formatDate, timeAgo } from "@/lib/admin/format";
+import { formatDate, formatNumber, timeAgo } from "@/lib/admin/format";
 import {
   Button,
   ButtonLink,
@@ -111,11 +111,6 @@ export default function DashboardPage() {
                     failed: 0,
                     found: 0,
                   };
-                  const detail = p.progress?.detail || {
-                    total: 0,
-                    completed: 0,
-                    failed: 0,
-                  };
                   const finished =
                     p.status === "completed" || p.status === "cancelled";
                   return (
@@ -131,28 +126,20 @@ export default function DashboardPage() {
                           <StatusBadge status={p.status} />
                         </div>
                         {finished ? null : (
-                          <div className="mt-2 grid grid-cols-2 gap-3">
+                          <div className="mt-2">
                             <PhaseProgress
                               label="Liste"
                               completed={list.completed}
                               failed={list.failed}
                               total={list.total}
                             />
-                            <PhaseProgress
-                              label="Detay"
-                              completed={detail.completed}
-                              failed={detail.failed}
-                              total={detail.total}
-                              emptyLabel="Liste sonrası"
-                            />
                           </div>
                         )}
                         <p className="mt-1 text-xs text-muted">
-                          {detail.total || 0} işletme
-                          {detail.failed > 0
-                            ? ` · ${detail.failed} hata`
+                          {finished && list.total
+                            ? `${formatNumber(list.completed)}/${formatNumber(list.total)} liste · `
                             : ""}
-                          {` · ${formatDate(p.created_at)}`}
+                          {formatDate(p.created_at)}
                         </p>
                       </Link>
                     </li>
